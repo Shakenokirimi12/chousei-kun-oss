@@ -59,11 +59,19 @@ pnpm build
 ## 7. デプロイ
 
 ```bash
-pnpm deploy
+pnpm run deploy
+# エラートラッカ設定を省略してデプロイする場合:
+pnpm run deploy -- --allow-missing-wana
 ```
 
+- `pnpm deploy` ではなく必ず `pnpm run deploy` を使用する（`scripts/deploy.mjs` 経由で実行）。
 - 本番反映。共通ルール4により、実行前に確認を取る。
 - D1 のスキーマ変更・データ削除も同様に確認対象。
+- デプロイスクリプトの安全機構:
+    - `.env` から `CLOUDFLARE_ACCOUNT_ID` と `NEXT_PUBLIC_APP_URL` を検証し、ログイン中アカウントへの暗黙デプロイを防止。
+    - `NEXT_PUBLIC_WANA_DSN`（数値プロジェクトID形式）を検証。省略時は `--allow-missing-wana` を指定。
+    - OpenNext のビルド・デプロイ前にリモート D1 の未適用マイグレーションを先行適用（追記型マイグレーションを維持すること）。
+    - デプロイ直後にスモークテスト（トップページ、MCP初期化、エラートラッカートンネル）を自動実行し、失敗時は `pnpm exec wrangler rollback` を案内。
 
 ## 8. Git
 
