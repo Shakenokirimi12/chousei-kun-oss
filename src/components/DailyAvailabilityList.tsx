@@ -127,10 +127,13 @@ export const DailyAvailabilityList = memo(function DailyAvailabilityList({
         () => candidateStats.map((s) => s.ok * 2 + s.maybe),
         [candidateStats]
     );
-    const maxScore = useMemo(
-        () => (candidateScores.length > 0 ? Math.max(...candidateScores) : 0),
-        [candidateScores]
-    );
+    // Score that earns the recommended badge. When every candidate ties (e.g. one respondent
+    // answered all with the same mark), badging all of them carries no signal, so badge none.
+    const recommendedScore = useMemo(() => {
+        if (candidateScores.length === 0) return 0;
+        const max = Math.max(...candidateScores);
+        return max > Math.min(...candidateScores) ? max : 0;
+    }, [candidateScores]);
 
     // 日付ごとの取り込み済み予定を「この日を×にした予定（終日予定）」と
     // 「参考程度の予定（時間指定、自動×にはしない）」に分けて集計する。
@@ -349,8 +352,8 @@ export const DailyAvailabilityList = memo(function DailyAvailabilityList({
                                         const isRecommended =
                                             (mode === "admin" || mode === "results") &&
                                             !isConfirmed &&
-                                            candidateScores[idx] === maxScore &&
-                                            maxScore > 0;
+                                            candidateScores[idx] === recommendedScore &&
+                                            recommendedScore > 0;
 
                                         if (mode === "response") {
                                             const status = availabilities[idx];
@@ -415,7 +418,7 @@ export const DailyAvailabilityList = memo(function DailyAvailabilityList({
                                                         )}
                                                     </span>
                                                     {(okCounts[idx] || 0) > 0 && (
-                                                        <span className="text-[9px] sm:text-[10px] text-primary font-bold leading-none">
+                                                        <span className="text-[9px] sm:text-[10px] text-primary font-bold leading-none whitespace-nowrap">
                                                             {okCounts[idx]}人が○
                                                         </span>
                                                     )}
@@ -511,8 +514,8 @@ export const DailyAvailabilityList = memo(function DailyAvailabilityList({
                     const isRecommended =
                         (mode === "admin" || mode === "results") &&
                         !isConfirmed &&
-                        candidateScores[idx] === maxScore &&
-                        maxScore > 0;
+                        candidateScores[idx] === recommendedScore &&
+                        recommendedScore > 0;
 
                     return (
                         <div

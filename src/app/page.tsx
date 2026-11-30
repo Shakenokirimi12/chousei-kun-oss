@@ -21,12 +21,12 @@ export default function LandingPage() {
 					</Link>
 					<ul className="flex items-center gap-4 text-sm list-none m-0 p-0">
 						<li>
-							<Link href="/privacy" className="text-muted-foreground hover:text-foreground transition-colors">
+							<Link href="/privacy" className="text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap">
 								プライバシーポリシー
 							</Link>
 						</li>
 						<li>
-							<Link href="/tos" className="text-muted-foreground hover:text-foreground transition-colors">
+							<Link href="/tos" className="text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap">
 								利用規約
 							</Link>
 						</li>
@@ -116,7 +116,7 @@ export default function LandingPage() {
 							<p>
 								<strong className="text-foreground">{siteConfig.name}</strong> では、Googleカレンダーと連携することで、より便利に日程調整を行うことができます。
 							</p>
-							<h3 className="text-lg font-medium text-foreground mt-6">Googleカレンダーデータの使用目的</h3>
+							<h3 className="text-lg font-medium text-foreground mt-6 text-balance">Googleカレンダーデータの使用目的</h3>
 							<ul className="list-disc list-inside space-y-2 ml-4">
 								<li>
 									<strong>既存の予定の確認:</strong> あなたのGoogleカレンダーの予定を読み取り、候補日時と重複する予定を自動的に検出します。これにより、空いている日時を簡単に把握できます。
@@ -147,24 +147,24 @@ export default function LandingPage() {
 							© 2026 {siteConfig.name}
 						</p>
 						<nav aria-label="フッターナビゲーション">
-							<ul className="flex items-center gap-6 text-sm list-none m-0 p-0">
+							<ul className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-sm list-none m-0 p-0">
 								<li>
-									<Link href="/release-notes" className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
+									<Link href="/release-notes" className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 whitespace-nowrap">
 										<Sparkles className="h-3 w-3" /> リリースノート
 									</Link>
 								</li>
 								<li>
-									<Link href="/mcp" className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
+									<Link href="/mcp" className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 whitespace-nowrap">
 										<Bot className="h-3 w-3" /> AIエージェント連携
 									</Link>
 								</li>
 								<li>
-									<Link href="/privacy" className="text-muted-foreground hover:text-foreground transition-colors">
+									<Link href="/privacy" className="text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap">
 										プライバシーポリシー
 									</Link>
 								</li>
 								<li>
-									<Link href="/tos" className="text-muted-foreground hover:text-foreground transition-colors">
+									<Link href="/tos" className="text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap">
 										利用規約
 									</Link>
 								</li>

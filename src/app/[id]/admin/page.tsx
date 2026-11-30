@@ -34,10 +34,11 @@ export default async function AdminPage({ params }: { params: Promise<{ id: stri
   return (
     <div className="min-h-screen bg-background text-foreground p-2 sm:p-4 md:p-6 lg:p-8">
       <div className="w-full space-y-6">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4 min-w-0">
+        <div className="flex items-start sm:items-center justify-between gap-4">
+          {/* Stack on phones: side by side, the logout button left room for only a few characters of the title. */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 min-w-0">
             <h1 className="text-2xl font-bold shrink-0">{siteConfig.ui.admin.title}</h1>
-            <p className="text-muted-foreground text-sm truncate" title={`${event.title} の管理設定`}>
+            <p className="text-muted-foreground text-sm break-words sm:truncate" title={`${event.title} の管理設定`}>
               {event.title} の管理設定
             </p>
           </div>

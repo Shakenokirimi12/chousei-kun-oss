@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/dialog";
 
 import dynamic from 'next/dynamic';
+import { SubmitHttpError, submitErrorMessage } from "@/lib/submitError";
 
 const CalendarImportMenu = dynamic(() => import('@/components/CalendarImportMenu'), { ssr: false });
 
@@ -490,7 +491,7 @@ export function EventForm() {
                 body: JSON.stringify({ title, description, candidates: sortedCandidates, adminPassword, creatorUserId }),
             });
 
-            if (!response.ok) throw new Error("イベントの作成に失敗しました");
+            if (!response.ok) throw new SubmitHttpError(response.status);
 
             const data = await response.json() as { id: string };
             setCreatedEventId(data.id);
@@ -501,7 +502,7 @@ export function EventForm() {
             console.error(error);
             setFeedback({
                 title: "エラー",
-                message: "イベントの作成に失敗しました。もう一度お試しください。",
+                message: submitErrorMessage(error, "create"),
                 isOpen: true
             });
         } finally {
