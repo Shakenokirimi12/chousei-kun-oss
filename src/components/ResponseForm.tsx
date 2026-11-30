@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import dynamic from "next/dynamic";
 import { useUser } from "@/hooks/useUser";
 import { logActivity } from "@/hooks/useActivityLog";
+import { SubmitHttpError, submitErrorMessage } from "@/lib/submitError";
 
 const CalendarImportMenu = dynamic(() => import("@/components/CalendarImportMenu"), { ssr: false });
 
@@ -433,7 +434,7 @@ export function ResponseForm({ eventId, candidates, participants, allAvailabilit
 
       if (!res.ok) {
         logActivity(isEditing ? "回答更新失敗" : "回答送信失敗", `ステータス: ${res.status}`);
-        throw new Error("送信に失敗しました");
+        throw new SubmitHttpError(res.status);
       }
 
       const data = (await res.json()) as { participantId: string };
@@ -458,7 +459,7 @@ export function ResponseForm({ eventId, candidates, participants, allAvailabilit
       console.error(err);
       setFeedback({
         title: "エラー",
-        message: "回答の送信に失敗しました。もう一度お試しください。",
+        message: submitErrorMessage(err, "respond"),
         isOpen: true,
       });
     } finally {

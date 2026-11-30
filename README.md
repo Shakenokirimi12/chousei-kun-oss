@@ -81,6 +81,13 @@ pnpm run deploy
 
 > Note: You need to be logged into Wrangler (`wrangler login`) to deploy.
 
+The deployment script (`scripts/deploy.mjs`) automatically performs safety checks and rollout steps before and after deploying:
+1. Verifies `CLOUDFLARE_ACCOUNT_ID` and `NEXT_PUBLIC_APP_URL` from `.env` to prevent deploying to an unintended Cloudflare account.
+2. Validates `NEXT_PUBLIC_WANA_DSN` (requires numeric project ID). Pass `--allow-missing-wana` (`pnpm run deploy -- --allow-missing-wana`) to intentionally deploy without error tracking.
+3. Applies pending remote D1 migrations before uploading new worker code (migrations must stay additive).
+4. Builds and deploys the application with OpenNext.
+5. Runs smoke tests against the deployed origin (top page, MCP initialization, error tracker tunnel) and prompts rollback on failure.
+
 ## MCP Server (AI agent integration)
 
 Every deployment exposes a remote [MCP](https://modelcontextprotocol.io) server at

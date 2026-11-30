@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { ja } from "date-fns/locale";
 
@@ -77,12 +77,20 @@ export default function MyEventsPage() {
     return (
         <div className="min-h-dvh p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto space-y-6">
             <header className="flex items-center justify-between gap-4">
-                <div>
+                <div className="flex items-center gap-2 min-w-0">
+                    <Button asChild variant="ghost" size="icon" className="shrink-0">
+                        <Link href="/" aria-label="トップへ戻る">
+                            <ArrowLeft className="h-5 w-5" />
+                        </Link>
+                    </Button>
                     <h1 className="text-2xl font-bold">作成したイベント</h1>
                 </div>
-                <Link href="/create">
-                    <Button>新規作成</Button>
-                </Link>
+                {/* The empty state below has its own create button; showing both put two CTAs for one action side by side. */}
+                {!(hasUserId === false || items?.length === 0) && (
+                    <Link href="/create">
+                        <Button>新規作成</Button>
+                    </Link>
+                )}
             </header>
 
             <div

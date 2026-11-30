@@ -5,7 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { CircleAlert } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, CircleAlert } from "lucide-react";
 
 // FeedbackButton と同じ条件。未設定ならヘルプボタン自体が出ないので、そこへ案内しない
 const HAS_FEEDBACK_CONTACT = !!process.env.NEXT_PUBLIC_FEEDBACK_EMAIL;
@@ -48,7 +49,15 @@ export function AdminLoginForm({ eventTitle }: { eventTitle: string }) {
         <div className="min-h-screen flex items-center justify-center p-4 bg-background">
             <Card className="w-full max-w-md">
                 <CardHeader>
-                    <CardTitle>管理画面ログイン</CardTitle>
+                    {/* Same back button as the results page, so someone who opened this by mistake is not stranded. */}
+                    <div className="flex items-center gap-2">
+                        <Button asChild variant="ghost" size="icon" className="shrink-0">
+                            <Link href={`/${params.id}`} aria-label="回答画面に戻る">
+                                <ArrowLeft className="h-5 w-5" />
+                            </Link>
+                        </Button>
+                        <CardTitle>管理画面ログイン</CardTitle>
+                    </div>
                     <p className="text-sm font-medium break-words">{eventTitle}</p>
                     <CardDescription>イベント作成時に設定したパスワードを入力してください。</CardDescription>
                 </CardHeader>

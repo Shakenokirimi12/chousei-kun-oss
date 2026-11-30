@@ -93,10 +93,13 @@ export const AvailabilityTimeline = memo(function AvailabilityTimeline({
         () => candidateStats.map((s) => s.ok * 2 + s.maybe),
         [candidateStats]
     );
-    const maxScore = useMemo(
-        () => (candidateScores.length > 0 ? Math.max(...candidateScores) : 0),
-        [candidateScores]
-    );
+    // Score that earns the recommended badge. When every candidate ties (e.g. one respondent
+    // answered all with the same mark), badging all of them carries no signal, so badge none.
+    const recommendedScore = useMemo(() => {
+        if (candidateScores.length === 0) return 0;
+        const max = Math.max(...candidateScores);
+        return max > Math.min(...candidateScores) ? max : 0;
+    }, [candidateScores]);
 
     // 候補が収まる時間帯だけを表示する（0〜24時の全描画をやめ、空白を削減）。
     const { viewStartMin, viewEndMin } = useMemo(() => {
@@ -243,9 +246,10 @@ export const AvailabilityTimeline = memo(function AvailabilityTimeline({
                                     <span className="hidden md:inline">回答集計を見ながら、候補ブロック内の「この候補で確定」ボタンで最終日程を選択できます</span>
                                 </>
                             ) : (
-                                <>
+                                // With no answers every count is 0, so the hint would point at nothing.
+                                candidateStats.some((s) => s.ok + s.maybe + s.ng > 0) ? (
                                     <span>○△× の数字を押すと、その回答をした人の名前を見られます</span>
-                                </>
+                                ) : null
                             )}
                         </>
                     ) : (
@@ -280,7 +284,9 @@ export const AvailabilityTimeline = memo(function AvailabilityTimeline({
 
             {/* 端まで来たらページのスクロールに引き継ぐ（以前は端でホイールを止めていて、
                 PC でカーソルが上にあるとページを下まで送れなかった） */}
-            <ScrollArea ref={viewportRef} className="flex-1 min-h-0 w-full relative">
+            {/* type="auto": keep the scrollbars visible while content overflows. The default "hover" hid them
+                on touch devices, so days beyond the screen edge looked like they did not exist. */}
+            <ScrollArea ref={viewportRef} type="auto" className="flex-1 min-h-0 w-full relative">
                 <div className="flex flex-col min-w-full pb-20">
                     {/* Header Row */}
                     <div className="sticky top-0 z-40 flex border-b bg-background w-full min-w-max">
@@ -412,8 +418,8 @@ export const AvailabilityTimeline = memo(function AvailabilityTimeline({
                                                         confirmedCandidateIdx === idx ? "ring-2 ring-emerald-600 border-emerald-500" : "",
                                                         (mode === "admin" || mode === "results") &&
                                                             confirmedCandidateIdx !== idx &&
-                                                            candidateScores[idx] === maxScore &&
-                                                            maxScore > 0
+                                                            candidateScores[idx] === recommendedScore &&
+                                                            recommendedScore > 0
                                                             ? "ring-2 ring-sky-500 border-sky-500"
                                                             : ""
                                                     )}
@@ -444,8 +450,8 @@ export const AvailabilityTimeline = memo(function AvailabilityTimeline({
                                                                     <span className="text-xs font-bold text-foreground/80">{info.label}</span>
                                                                     {(mode === "admin" || mode === "results") &&
                                                                         confirmedCandidateIdx !== idx &&
-                                                                        candidateScores[idx] === maxScore &&
-                                                                        maxScore > 0 ? (
+                                                                        candidateScores[idx] === recommendedScore &&
+                                                                        recommendedScore > 0 ? (
                                                                         <span className="text-xs bg-sky-100 text-sky-700 px-1 rounded-sm font-bold">
                                                                             推奨
                                                                         </span>
@@ -464,9 +470,12 @@ export const AvailabilityTimeline = memo(function AvailabilityTimeline({
                                                                 </div>
                                                                 <span className="text-[10px] text-muted-foreground whitespace-nowrap">{info.sub}</span>
                                                             </div>
-                                                            <div className="md:hidden">
-                                                                {renderStatusIcon(status)}
-                                                            </div>
+                                                            {/* Only the respondent's own answer is meaningful here; in results/admin it is a stale default. */}
+                                                            {mode === "response" ? (
+                                                                <div className="md:hidden">
+                                                                    {renderStatusIcon(status)}
+                                                                </div>
+                                                            ) : null}
                                                         </div>
 
                                                         {mode === "admin" || mode === "results" ? (
@@ -474,7 +483,7 @@ export const AvailabilityTimeline = memo(function AvailabilityTimeline({
                                                                 <div className="grid grid-cols-3 gap-1 text-sm font-bold tabular-nums">
                                                                     <button
                                                                         type="button"
-                                                                        className="rounded border border-green-400/50 bg-green-500/20 text-green-700 text-center py-1 hover:bg-green-500/35 transition-colors cursor-pointer"
+                                                                        className="rounded border border-green-400/50 bg-green-500/20 text-green-700 dark:text-green-300 text-center py-1 hover:bg-green-500/35 transition-colors cursor-pointer"
                                                                         onClick={(e) => {
                                                                             e.stopPropagation();
                                                                             setSelectedParticipantView({ candidateIdx: idx, status: "ok" });
@@ -485,7 +494,7 @@ export const AvailabilityTimeline = memo(function AvailabilityTimeline({
                                                                     </button>
                                                                     <button
                                                                         type="button"
-                                                                        className="rounded border border-yellow-400/50 bg-yellow-500/20 text-yellow-700 text-center py-1 hover:bg-yellow-500/35 transition-colors cursor-pointer"
+                                                                        className="rounded border border-yellow-400/50 bg-yellow-500/20 text-yellow-700 dark:text-yellow-300 text-center py-1 hover:bg-yellow-500/35 transition-colors cursor-pointer"
                                                                         onClick={(e) => {
                                                                             e.stopPropagation();
                                                                             setSelectedParticipantView({ candidateIdx: idx, status: "maybe" });
@@ -496,7 +505,7 @@ export const AvailabilityTimeline = memo(function AvailabilityTimeline({
                                                                     </button>
                                                                     <button
                                                                         type="button"
-                                                                        className="rounded border border-red-400/50 bg-red-500/20 text-red-700 text-center py-1 hover:bg-red-500/35 transition-colors cursor-pointer"
+                                                                        className="rounded border border-red-400/50 bg-red-500/20 text-red-700 dark:text-red-300 text-center py-1 hover:bg-red-500/35 transition-colors cursor-pointer"
                                                                         onClick={(e) => {
                                                                             e.stopPropagation();
                                                                             setSelectedParticipantView({ candidateIdx: idx, status: "ng" });

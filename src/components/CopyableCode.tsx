@@ -12,7 +12,8 @@ export function CopyableCode({ children }: { children: string }) {
     const { copy, copied, error } = useCopy();
     return (
         <div className="space-y-2">
-            <pre className="rounded-md bg-muted p-4 text-xs leading-6 whitespace-pre-wrap break-all">
+            {/* Scroll instead of wrapping: break-all split URLs mid-token (e.g. "h" / "ttp://"), which reads as a broken command. */}
+            <pre className="rounded-md bg-muted p-4 text-xs leading-6 whitespace-pre overflow-x-auto">
                 <code>{children}</code>
             </pre>
             <Button type="button" variant="outline" size="sm" className="gap-2" onClick={() => void copy(children)}>

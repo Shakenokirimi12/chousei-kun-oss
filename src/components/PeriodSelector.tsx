@@ -489,7 +489,7 @@ export function PeriodSelector({
                         <div className="flex items-center gap-2 leading-tight">
                             <Pencil className="w-4 h-4 text-primary shrink-0" />
                             <div className="flex flex-col">
-                                <span className="text-xs text-primary/80 font-medium">この日を編集中（右の時間軸をクリックで切替）</span>
+                                <span className="text-xs text-primary/80 font-medium">この日を編集中（時間軸を選択して切替）</span>
                                 <span className="text-base font-bold text-primary">
                                     {format(focusedDate, "M月d日(E)", { locale: ja })}
                                 </span>
@@ -515,7 +515,7 @@ export function PeriodSelector({
                 {viewDates.length > 1 && (
                     <div className="flex items-start gap-2 rounded-md bg-muted/50 px-3 py-2 text-[11px] text-muted-foreground leading-snug shrink-0">
                         <MousePointerClick className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                        <span>複数の日を選んでいます。右の時間軸で<b>編集したい日の列を1回クリックして選び</b>、その列の中をクリックすると時限/時間を切り替えられます。</span>
+                        <span>複数の日を選んでいます。時間軸で<b>編集したい日の列を1回選んで</b>、その列の中を押すと時限/時間を切り替えられます。</span>
                     </div>
                 )}
 
@@ -655,7 +655,7 @@ export function PeriodSelector({
             {/* Right Main Area: Timeline */}
             <div className="flex-1 min-w-0 rounded-md border bg-background shadow-sm flex flex-col min-h-0 relative h-[75dvh] md:h-full overflow-hidden isolate">
 
-                <ScrollArea className="flex-1 w-full h-full md:overscroll-contain" viewportRef={timelineViewportRef}>
+                <ScrollArea type="auto" className="flex-1 w-full h-full md:overscroll-contain" viewportRef={timelineViewportRef}>
                     {/* Horizontal Scroll Wrapper */}
                     <div className="min-w-full w-fit">
                         {/* 1. Header Row (Sticky Top) */}
@@ -899,7 +899,7 @@ export function PeriodSelector({
                 {/* Legend / Info Footer */}
                 <div className="border-t bg-muted/20 p-2 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-muted-foreground">
                     <div className="text-center sm:text-left">
-                        編集したい日の列をクリックしてから、時間軸内をクリックで時限を選択（時限の外は1時間単位）。時間の範囲指定は左のメニューから。
+                        編集したい日の列を選んでから、時間軸内を押して時限を選択（時限の外は1時間単位）。時間の範囲指定はメニューから。
                         <span className="mx-2 inline-block w-3 h-3 bg-primary rounded align-middle"></span> 選択中
                         <span className="mx-2 inline-block w-3 h-3 bg-red-100 border border-red-200 dark:bg-red-900/20 rounded align-middle"></span> 予定あり
                         <span className="mx-2 inline-block w-3 h-3 bg-primary border-2 border-red-500 rounded align-middle"></span> 重複
